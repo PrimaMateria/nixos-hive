@@ -14,6 +14,7 @@ in {
     cli.redthread
     cli.lazyjira
     cli.jtui
+    cli.npmAuth
     cli.depv
     cli.lazyreporting
     cli.opensearchMcp
