@@ -49,9 +49,12 @@ in {
           IdentityFile = "${cfg.secrets.identityFile.gitlab}";
           HashKnownHosts = true;
         };
-        # Bitbucket moved git-over-SSH to ssh.bitbucket.org. No HostName, so
-        # each alias connects to itself instead of being rewritten to the old host.
+        # Bitbucket moved git-over-SSH to ssh.bitbucket.org. Port 22 to Bitbucket
+        # is blocked on this network, so both aliases go through Bitbucket's
+        # SSH-over-443 endpoint (same service, same key).
         "bitbucket.org ssh.bitbucket.org" = {
+          HostName = "altssh.bitbucket.org";
+          Port = 443;
           IdentityFile = "${cfg.secrets.identityFile.bitbucket}";
           HashKnownHosts = true;
         };
