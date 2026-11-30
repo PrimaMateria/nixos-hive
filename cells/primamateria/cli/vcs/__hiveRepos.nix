@@ -21,7 +21,7 @@
 
   hiveRepos = pkgs.writeShellApplication {
     name = "hive-repos";
-    runtimeInputs = [pkgs.git pkgs.git-crypt pkgs.coreutils pkgs.util-linux pkgs.gnugrep];
+    runtimeInputs = [pkgs.git pkgs.git-crypt pkgs.coreutils pkgs.util-linux pkgs.gnugrep pkgs.jq];
     text = ''
       DEV="''${HIVE_REPOS_DIR:-$HOME/dev}"
       KEYCHAIN="''${HIVE_REPOS_KEYCHAIN:-$DEV/keychain}"
@@ -35,6 +35,10 @@
         sync     clone missing repos into $DEV, allow their .envrc and
                  git-crypt unlock them with $KEYCHAIN/<repo>.key
         list     print the repos enabled for this host
+        flakes [sync]
+                 compare each $DEV/*/flake.lock's nixpkgs with the registry's
+                 (= the hive's locked rev); 'sync' re-locks the stale ones that
+                 follow the registry (inputs.nixpkgs.url = "nixpkgs")
       EOF
       }
 
@@ -116,10 +120,76 @@
         done
       }
 
+      # nixpkgs rev the `nixpkgs` registry entry resolves to (set by the hive).
+      registry_rev() {
+        nix flake metadata nixpkgs --json 2>/dev/null | jq -r '.locked.rev // empty'
+      }
+
+      # Prints "<kind>\t<rev>\t<original>" for a flake.lock's root nixpkgs input.
+      # kind: registry (url = "nixpkgs"), pinned (anything else), none.
+      lock_nixpkgs() {
+        jq -r '
+          (.nodes.root.inputs.nixpkgs // empty) as $n
+          | if ($n | type) != "string" then "none\t-\t-"
+            else .nodes[$n] as $node
+            | (if $node.original.type == "indirect" and $node.original.id == "nixpkgs"
+               then "registry" else "pinned" end) as $kind
+            | ($node.original | if .type == "indirect" then .id
+                else "\(.type):\(.owner // "")/\(.repo // "")\(if .ref then "/" + .ref else "" end)" end) as $orig
+            | "\($kind)\t\($node.locked.rev // "-")\t\($orig)"
+            end
+        ' "$1"
+      }
+
+      cmd_flakes() {
+        local target
+        target=$(registry_rev)
+        if [ -z "$target" ]; then
+          echo "!! could not resolve the nixpkgs registry entry" >&2
+          exit 1
+        fi
+        echo "registry nixpkgs: ''${target:0:12}"
+        local synced=0 failed=0
+        for lock in "$DEV"/*/flake.lock; do
+          [ -e "$lock" ] || continue
+          local dir name kind rev orig state
+          dir=$(dirname "$lock")
+          name=$(basename "$dir")
+          IFS=$'\t' read -r kind rev orig < <(lock_nixpkgs "$lock")
+          [ "$kind" = none ] && continue
+          if [ "$rev" = "$target" ]; then state=ok; else state=stale; fi
+          if [ "$kind" = pinned ]; then
+            # deliberate deviation: report, never touch
+            printf '%-40s pinned  %s  %s\n' "$name" "''${rev:0:12}" "$orig"
+            continue
+          fi
+          if [ "$state" = ok ]; then
+            [ "''${1:-}" = sync ] || printf '%-40s ok      %s\n' "$name" "''${rev:0:12}"
+            continue
+          fi
+          if [ "''${1:-}" = sync ]; then
+            echo "==> re-locking $name (''${rev:0:12} -> ''${target:0:12})"
+            if (cd "$dir" && nix flake update nixpkgs); then
+              synced=$((synced + 1))
+            else
+              echo "!! failed to re-lock $name" >&2
+              failed=$((failed + 1))
+            fi
+          else
+            printf '%-40s STALE   %s\n' "$name" "''${rev:0:12}"
+          fi
+        done
+        if [ "''${1:-}" = sync ]; then
+          echo "re-locked: $synced, failed: $failed (commit the flake.lock changes yourself)"
+          [ "$failed" -eq 0 ]
+        fi
+      }
+
       case "''${1:-status}" in
         status) cmd_status ;;
         sync) cmd_sync ;;
         list) cmd_list ;;
+        flakes) cmd_flakes "''${2:-}" ;;
         -h | --help | help) usage ;;
         *)
           usage >&2

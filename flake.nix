@@ -46,7 +46,9 @@
 
   # Framework inputs
   inputs = {
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/master";
+    # nixos-unstable only advances once Hydra has built it, so it's in the binary
+    # cache; `master` isn't. Every project flake follows this rev via the registry.
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs.follows = "nixpkgs-unstable";
 
     home-manager = {

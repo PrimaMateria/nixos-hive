@@ -125,11 +125,19 @@ permanently later).
 | `hive-update`        | `nix flake update`                                     |
 | `hive-repos status`  | missing repos, dirty / unpushed / stashed work         |
 | `hive-repos sync`    | clone missing repos into `~/dev`, `direnv allow` them  |
+| `hive-repos flakes`  | which `~/dev` flakes lag the hive's nixpkgs rev        |
+| `hive-repos flakes sync` | re-lock the lagging ones (`nix flake update nixpkgs`) |
 
 Repos are listed in `cells/primamateria/cli/vcs/__repoList.nix`, grouped as
 `personal`/`work` × `tmux`/`extra`. A host picks groups via
 `primamateria.cli.vcs.repos.groups`. Before leaving a machine, run
 `hive-repos status`: stashes and unpushed commits don't travel with a clone.
+
+Project flakes take nixpkgs from the registry (`inputs.nixpkgs.url = "nixpkgs"`),
+which `installations/common.nix` pins to this flake's locked rev, so they share
+store paths with the system. To deviate, give a project an explicit URL
+(`github:NixOS/nixpkgs/<rev>`); `hive-repos flakes` lists it as `pinned` and
+leaves it alone.
 
 ## Troubleshooting
 

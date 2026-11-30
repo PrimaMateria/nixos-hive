@@ -20,7 +20,17 @@ in {
 
     # Same story for the flake CLI: make `nix shell nixpkgs#cargo` and friends
     # resolve to the locked input rather than the online registry's channel.
-    registry.nixpkgs.flake = nixpkgsFlake;
+    # Project flakes use `inputs.nixpkgs.url = "nixpkgs"` and so lock to this
+    # same revision (shared store paths); `hive-repos flakes sync` re-locks them
+    # after a hive update. Pinned as a github ref rather than `.flake` (a local
+    # `path:/nix/store/...`) so the resulting flake.lock files stay fetchable on
+    # other machines and in CI.
+    registry.nixpkgs.to = {
+      type = "github";
+      owner = "NixOS";
+      repo = "nixpkgs";
+      inherit (nixpkgsFlake) rev;
+    };
   };
 
   # Indirection so NIX_PATH stays a stable string across rebuilds instead of
