@@ -41,11 +41,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796296549,
-        "narHash": "sha256-CCpWhdFapcQsi6dP6fozAq7sTs76UZyIPiJtuStM9f4=",
+        "lastModified": 1796316942,
+        "narHash": "sha256-cnz+/DYSIDcn3MejEJkMaAb+GWuY72Lo2I8hsGIC7kE=",
         "owner": "PrimaMateria",
         "repo": "claude-tmux-sidebar",
-        "rev": "583f2e3250f9d4a51c122ccd0f4df79efe1f8c33",
+        "rev": "cbfa1f989cf50717cb1373c7a15f672f48307de1",
         "type": "github"
       },
       "original": {
