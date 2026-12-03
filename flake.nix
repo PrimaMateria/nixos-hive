@@ -74,6 +74,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    claude-tmux-sidebar = {
+      url = "github:PrimaMateria/claude-tmux-sidebar/session-meta";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     zhongwen = {
       url = "github:PrimaMateria/zhongwen";
       inputs.nixpkgs.follows = "nixpkgs";

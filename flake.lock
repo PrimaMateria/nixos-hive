@@ -34,6 +34,27 @@
         "type": "github"
       }
     },
+    "claude-tmux-sidebar": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796296549,
+        "narHash": "sha256-CCpWhdFapcQsi6dP6fozAq7sTs76UZyIPiJtuStM9f4=",
+        "owner": "PrimaMateria",
+        "repo": "claude-tmux-sidebar",
+        "rev": "583f2e3250f9d4a51c122ccd0f4df79efe1f8c33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "PrimaMateria",
+        "ref": "session-meta",
+        "repo": "claude-tmux-sidebar",
+        "type": "github"
+      }
+    },
     "devToolkit": {
       "inputs": {
         "haumea": "haumea_2",
@@ -296,6 +317,7 @@
     },
     "root": {
       "inputs": {
+        "claude-tmux-sidebar": "claude-tmux-sidebar",
         "haumea": "haumea",
         "home-manager": "home-manager",
         "kpop-game": "kpop-game",

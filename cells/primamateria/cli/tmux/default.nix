@@ -46,6 +46,22 @@ in {
             set -g @extrakto_insert_key tab
           '';
         }
+        {
+          # Sidebar listing every Claude Code session: prefix+b sidebar,
+          # prefix+B popup, prefix+C-n / C-p next / previous Claude that is
+          # done or waiting. The hooks that feed it are installed from
+          # inside Claude Code:
+          #   /plugin marketplace add torikatsupg/claude-tmux-sidebar#v0.13.0
+          #   /plugin install tmux-sidebar@torikatsupg
+          plugin = inputs.claude-tmux-sidebar.packages.${nixpkgs.system}.tmux-plugin;
+          # Tag each Claude row with its sound pack, drawn like the status
+          # line badge. Both files belong to the chime hooks in ~/.claude:
+          # chime-pick.sh writes the sessions, chime-badges.tsv has the looks.
+          extraConfig = ''
+            set -g @cts_tags "${config.home.homeDirectory}/.claude/state/chime-sessions.tsv"
+            set -g @cts_tag_styles "${config.home.homeDirectory}/.claude/hooks/chime-badges.tsv"
+          '';
+        }
       ];
       extraConfig = ''
         set -g status 2
