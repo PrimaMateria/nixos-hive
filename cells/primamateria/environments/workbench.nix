@@ -17,6 +17,7 @@ in {
     cli.npmAuth
     cli.depv
     cli.lazyreporting
+    cli.lazypr
     cli.opensearchMcp
   ];
 
