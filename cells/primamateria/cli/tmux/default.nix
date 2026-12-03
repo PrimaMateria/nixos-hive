@@ -60,6 +60,9 @@ in {
           extraConfig = ''
             set -g @cts_tags "${config.home.homeDirectory}/.claude/state/chime-sessions.tsv"
             set -g @cts_tag_styles "${config.home.homeDirectory}/.claude/hooks/chime-badges.tsv"
+            set -g @cts_width 40
+            set -g @cts_default on
+            set -g @cts_color_accent "${cfg.accent}"
           '';
         }
       ];
@@ -77,16 +80,23 @@ in {
 
         set -g status-style bg=terminal
         set -g status-style fg=white
-        set -g status-left "#[white][#H] #S ~  "
-        set -g status-left-length 40
-        set -g status-right "#{?client_prefix,#[reverse] ^B #[noreverse],}#{?pane_in_mode,#[reverse] Copy #[noreverse],}"
+        # The session name is left out: the Claude sidebar lists the sessions.
+        set -g status-left ""
+        set -g status-right "#{?client_prefix,#[bg=${cfg.accent}#,fg=black#,bold] ^B #[default] ,}#{?pane_in_mode,#[bg=${cfg.accent}#,fg=black#,bold] Copy #[default] ,}#[fg=${cfg.muted}][#H]"
 
-        set -g status-justify 'left'
+        set -g status-justify 'absolute-centre'
         set -g window-status-format "#{window_index}.#{window_name}"
         set -g window-status-style "bg=default"
         set -g window-status-current-format "#{window_index}.#{window_name}"
-        set -g window-status-current-style fg=yellow
-        set -g window-status-separator ' / '
+        set -g window-status-current-style "fg=${cfg.accent},bold"
+        set -g window-status-separator '  '
+
+        set -g pane-active-border-style "fg=${cfg.accent}"
+        set -g pane-border-style "fg=${cfg.muted}"
+        set -g pane-border-indicators arrows
+        set -g mode-style "bg=${cfg.accent},fg=black"
+        set -g message-style "bg=${cfg.accent},fg=black"
+        set -g message-command-style "bg=black,fg=${cfg.accent}"
 
         bind -T copy-mode-vi 'v' send -X begin-selection
         bind -T copy-mode-vi 'y' send -X copy-selection-and-cancel

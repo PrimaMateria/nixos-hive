@@ -18,6 +18,8 @@ in {
         stateVersion = "22.05";
       };
 
+      primamateria.cli.tmux.accent = "#FFFF00";
+
       programs.ssh = {
         enable = true;
         settings = {
