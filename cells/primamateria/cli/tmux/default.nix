@@ -8,11 +8,27 @@
   inherit (inputs) nixpkgs;
   inherit (nixpkgs) lib;
 
-  utils = import ./__utils.nix {inherit lib;};
+  utils = import ./__utils.nix {
+    inherit lib;
+    accordionCollapse = "${accordion}/bin/tmux-accordion-collapse";
+  };
 
   cfg = config.primamateria.cli.tmux;
 
   worktree = import ./__worktree.nix {inherit pkgs;};
+
+  # Gives all the height to the top pane of the stack the calling pane is in,
+  # which leaves a single line to each pane below it.
+  accordion = pkgs.writeShellApplication {
+    name = "tmux-accordion-collapse";
+    runtimeInputs = [pkgs.tmux pkgs.gawk pkgs.coreutils];
+    text = ''
+      left="$(tmux display-message -p -t "$TMUX_PANE" '#{pane_left}')"
+      top="$(tmux list-panes -t "$TMUX_PANE" -F '#{pane_left} #{pane_top} #{pane_id}' \
+        | awk -v left="$left" '$1 == left' | sort -k2n | head -n1 | cut -d' ' -f3)"
+      tmux resize-pane -t "$top" -y 100%
+    '';
+  };
 
   # tmuxp 1.73.0 pins libtmux~=0.60.0 but nixpkgs provides 0.61.0; patch the constraint away
   tmuxpFixed = pkgs.tmuxp.overridePythonAttrs (old: {
@@ -108,14 +124,18 @@ in {
         bind X confirm-before -p "Kill #S (y/n)?" "run-shell 'tmux switch-client -p \\\; kill-session -t \"#S\"'"
 
         # A task in a worktree of its own: asks for the branch, then opens the
-        # worktree as a window of this session (see __worktree.nix).
-        bind W command-prompt -p "worktree branch:" "run-shell -b \"${worktree}/bin/tmux-worktree '%1' '#{pane_current_path}' '#{session_id}'\""
+        # worktree as a window of this session (see __worktree.nix). Q is the
+        # way back: after a confirmation it closes the windows of the worktree
+        # the current pane is in, and removes the worktree and its branch.
+        bind W command-prompt -p "worktree branch:" "run-shell -b \"${worktree}/bin/tmux-worktree open '%1' '#{pane_current_path}' '#{session_id}'\""
+        bind Q run-shell -b "${worktree}/bin/tmux-worktree ask-remove '#{pane_current_path}' '#{client_name}'"
 
-        # Accordion: of two panes stacked in a window, collapse the current one
-        # to a single line and move to the other.
+        # Accordion: in a stack of panes, move to the next one down (from the
+        # last one back to the top) and give it all the height, which leaves a
+        # single line to each of the others.
         bind Space if -F '#{&&:#{pane_at_top},#{pane_at_bottom}}' \
           'display-message "no pane above or below"' \
-          "if -F '#{pane_at_bottom}' 'resize-pane -y 1 ; select-pane -U' 'resize-pane -y 1 ; select-pane -D'"
+          'select-pane -D ; resize-pane -y 100%'
 
         bind % split-window -h -c '#{pane_current_path}'
         bind '"' split-window -v -c '#{pane_current_path}'

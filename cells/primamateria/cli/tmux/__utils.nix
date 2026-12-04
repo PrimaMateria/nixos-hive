@@ -1,4 +1,9 @@
-{lib}:
+{
+  lib,
+  # Command that collapses an accordion: run in any pane of the stack, it
+  # gives the top pane all the height.
+  accordionCollapse,
+}:
 with lib;
 with builtins; {
   # Function that generates YAML files describing a tmux session that can be
@@ -7,7 +12,8 @@ with builtins; {
   # Types of spec:
   #   - prefabs: session with prefabricated windows
   #   - project: creates session with one accordion window "main" in specified path
-  #   - accordion: one accordion window per { name, dir } in windows
+  #   - accordion: one accordion window per { name, dir, strips ? 1 } in
+  #     windows; strips is the number of one-line shells under the main one
   #   ~ custom: allows to specify fully customized windows list
   #
   # Each name of the session is prefixed with F-key. Tmux has binds that
@@ -63,19 +69,19 @@ with builtins; {
       '';
     };
 
-    # A window of two stacked shells, the lower one collapsed to a single line
-    # (prefix+Space swaps them). tmuxp has no pane sizes, so the lower shell
-    # collapses itself. printenv, because tmuxp would replace $TMUX_PANE with
-    # the pane tmuxp itself was started from.
+    # A window of stacked shells: the main one, and under it the strips,
+    # collapsed to a single line each (prefix+Space walks through them).
+    # tmuxp has no pane sizes, so the last shell collapses the stack.
     accordionWindow = {
       name,
       dir,
+      strips ? 1,
     }: ''
       - window_name: ${toJSON name}
         start_directory: ${dir}
         panes:
           - focus: true
-          - shell_command: tmux resize-pane -t "$(printenv TMUX_PANE)" -y 1 && clear
+      ${concatStrings (genList (_: "    - blank\n") (strips - 1))}    - shell_command: ${accordionCollapse} && clear
     '';
 
     generatePrefabs = foldl (accumulator: window: accumulator + (getAttr window prefabs)) "";
