@@ -12,6 +12,8 @@
 
   cfg = config.primamateria.cli.tmux;
 
+  worktree = import ./__worktree.nix {inherit pkgs;};
+
   # tmuxp 1.73.0 pins libtmux~=0.60.0 but nixpkgs provides 0.61.0; patch the constraint away
   tmuxpFixed = pkgs.tmuxp.overridePythonAttrs (old: {
     postPatch =
@@ -55,11 +57,11 @@ in {
           #   /plugin install tmux-sidebar@torikatsupg
           plugin = inputs.claude-tmux-sidebar.packages.${nixpkgs.system}.tmux-plugin;
           # Tag each Claude row with its sound pack, drawn like the status
-          # line badge. Both files belong to the chime hooks in ~/.claude:
-          # chime-pick.sh writes the sessions, chime-badges.tsv has the looks.
+          # line badge. Both files belong to the chimes plugin (cli/claude):
+          # chime-pick.sh writes the sessions, badges.tsv has the looks.
           extraConfig = ''
-            set -g @cts_tags "${config.home.homeDirectory}/.claude/state/chime-sessions.tsv"
-            set -g @cts_tag_styles "${config.home.homeDirectory}/.claude/hooks/chime-badges.tsv"
+            set -g @cts_tags "${config.xdg.stateHome}/claude-chimes/sessions.tsv"
+            set -g @cts_tag_styles "${config.xdg.configHome}/claude-chimes/badges.tsv"
             set -g @cts_width 40
             set -g @cts_default on
             set -g @cts_color_accent "${cfg.accent}"
@@ -104,6 +106,16 @@ in {
         bind Tab choose-tree -sZ
         bind Enter new-session -s 'F#{e|+:1,#{s/\$//:#{next_session_id}}}'
         bind X confirm-before -p "Kill #S (y/n)?" "run-shell 'tmux switch-client -p \\\; kill-session -t \"#S\"'"
+
+        # A task in a worktree of its own: asks for the branch, then opens the
+        # worktree as a window of this session (see __worktree.nix).
+        bind W command-prompt -p "worktree branch:" "run-shell -b \"${worktree}/bin/tmux-worktree '%1' '#{pane_current_path}' '#{session_id}'\""
+
+        # Accordion: of two panes stacked in a window, collapse the current one
+        # to a single line and move to the other.
+        bind Space if -F '#{&&:#{pane_at_top},#{pane_at_bottom}}' \
+          'display-message "no pane above or below"' \
+          "if -F '#{pane_at_bottom}' 'resize-pane -y 1 ; select-pane -U' 'resize-pane -y 1 ; select-pane -D'"
 
         bind % split-window -h -c '#{pane_current_path}'
         bind '"' split-window -v -c '#{pane_current_path}'

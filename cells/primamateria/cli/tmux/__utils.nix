@@ -6,7 +6,8 @@ with builtins; {
   #
   # Types of spec:
   #   - prefabs: session with prefabricated windows
-  #   - project: creates session with "code" and "run" windows in specified path
+  #   - project: creates session with one accordion window "main" in specified path
+  #   - accordion: one accordion window per { name, dir } in windows
   #   ~ custom: allows to specify fully customized windows list
   #
   # Each name of the session is prefixed with F-key. Tmux has binds that
@@ -62,6 +63,21 @@ with builtins; {
       '';
     };
 
+    # A window of two stacked shells, the lower one collapsed to a single line
+    # (prefix+Space swaps them). tmuxp has no pane sizes, so the lower shell
+    # collapses itself. printenv, because tmuxp would replace $TMUX_PANE with
+    # the pane tmuxp itself was started from.
+    accordionWindow = {
+      name,
+      dir,
+    }: ''
+      - window_name: ${toJSON name}
+        start_directory: ${dir}
+        panes:
+          - focus: true
+          - shell_command: tmux resize-pane -t "$(printenv TMUX_PANE)" -y 1 && clear
+    '';
+
     generatePrefabs = foldl (accumulator: window: accumulator + (getAttr window prefabs)) "";
 
     fkey = session:
@@ -81,12 +97,15 @@ with builtins; {
       project = session: ''
         ${sessionName session}
         windows:
-          - window_name: code
-            start_directory: ${session.dir}
-          - window_name: run
-            start_directory: ${session.dir}
-          - window_name: bench
-            start_directory: ${session.dir}
+        ${accordionWindow {
+          name = "main";
+          dir = session.dir;
+        }}
+      '';
+      accordion = session: ''
+        ${sessionName session}
+        windows:
+        ${concatStrings (map accordionWindow session.windows)}
       '';
       prefabs = session: ''
         ${sessionName session}
