@@ -35,6 +35,9 @@ in {
         stateVersion = "22.05";
       };
 
+      # Headless: nothing to play sounds on.
+      primamateria.cli.claude.chimes.enable = false;
+
       primamateria.cli.tmux = {
         sessions = [
           {

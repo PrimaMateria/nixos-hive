@@ -79,6 +79,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Private: Claude Code plugin with the end-of-turn game sounds.
+    claude-chimes = {
+      url = "git+ssh://git@github.com/PrimaMateria/claude-chimes.git";
+      flake = false;
+    };
+
     zhongwen = {
       url = "github:PrimaMateria/zhongwen";
       inputs.nixpkgs.follows = "nixpkgs";

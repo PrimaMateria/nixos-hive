@@ -34,6 +34,22 @@
         "type": "github"
       }
     },
+    "claude-chimes": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796395816,
+        "narHash": "sha256-zTU67VbV0v0chkZFwdQy0CVR2/Oj/fJVZX+eTXwqWBg=",
+        "ref": "refs/heads/main",
+        "rev": "3ca6dc715e0631d20be8b4607c09969c6aa76af5",
+        "revCount": 2,
+        "type": "git",
+        "url": "ssh://git@github.com/PrimaMateria/claude-chimes.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/PrimaMateria/claude-chimes.git"
+      }
+    },
     "claude-tmux-sidebar": {
       "inputs": {
         "nixpkgs": [
@@ -317,6 +333,7 @@
     },
     "root": {
       "inputs": {
+        "claude-chimes": "claude-chimes",
         "claude-tmux-sidebar": "claude-tmux-sidebar",
         "haumea": "haumea",
         "home-manager": "home-manager",

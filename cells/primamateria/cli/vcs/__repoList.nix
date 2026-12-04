@@ -11,6 +11,7 @@
       zmk-config = "git@github.com:PrimaMateria/zmk-config.git";
     };
     extra = {
+      claude-chimes = "git@github.com:PrimaMateria/claude-chimes.git";
       claude-tmux-sidebar = "git@github.com:PrimaMateria/claude-tmux-sidebar.git";
       neovim-nix-utils = "git@github.com:PrimaMateria/neovim-nix-utils.git";
       retype = "git@github.com:PrimaMateria/retype.git";

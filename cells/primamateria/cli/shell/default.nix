@@ -2,7 +2,7 @@
   inherit (cell) cli;
   inherit (inputs) nixpkgs llm-agents;
 in {
-  imports = [cli.shellMin];
+  imports = [cli.shellMin cli.claude];
   config = {
     home.packages = with nixpkgs; [
       unzip
@@ -16,7 +16,6 @@ in {
       lazydocker
       lf
       llm-agents.packages.${nixpkgs.system}.copilot-cli
-      llm-agents.packages.${nixpkgs.system}.claude-code
     ];
 
     programs.man.generateCaches = true;
