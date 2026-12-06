@@ -36,6 +36,7 @@ in {
       };
 
       primamateria.cli.tmux = {
+        accent = "#ffff00";
         sessions = [
           {
             name = "space";
