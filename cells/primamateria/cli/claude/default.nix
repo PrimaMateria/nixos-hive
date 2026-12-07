@@ -51,6 +51,50 @@ in {
           enabledPlugins."tmux-sidebar@torikatsupg" = true;
         };
       };
+
+      # Only the overrides: these are added on top of the defaults, and null
+      # unbinds a default. Read-only, so /keybindings cannot edit it.
+      home.file."${config.programs.claude-code.configDir}/keybindings.json" = {
+        force = true;
+        text = builtins.toJSON {
+          "$schema" = "https://www.schemastore.org/claude-code-keybindings.json";
+          "$docs" = "https://code.claude.com/docs/en/keybindings";
+          bindings = [
+            # Arrows scroll the conversation instead of walking the history.
+            {
+              context = "Chat";
+              bindings = {
+                up = null;
+                down = null;
+              };
+            }
+            {
+              context = "Scroll";
+              bindings = {
+                up = "scroll:lineUp";
+                down = "scroll:lineDown";
+              };
+            }
+            # ctrl+y accepts wherever ctrl+n / ctrl+p navigate.
+            {
+              context = "Select";
+              bindings."ctrl+y" = "select:accept";
+            }
+            {
+              context = "Settings";
+              bindings."ctrl+y" = "select:accept";
+            }
+            {
+              context = "Autocomplete";
+              bindings."ctrl+y" = "autocomplete:accept";
+            }
+            {
+              context = "Confirmation";
+              bindings."ctrl+y" = "confirm:yes";
+            }
+          ];
+        };
+      };
     }
 
     (lib.mkIf cfg.chimes.enable {
