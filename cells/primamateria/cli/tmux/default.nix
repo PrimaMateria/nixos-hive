@@ -112,6 +112,12 @@ in {
         set -g pane-active-border-style "fg=${cfg.accent}"
         set -g pane-border-style "fg=${cfg.muted}"
         set -g pane-border-indicators arrows
+        # Inactive panes get a background darker than gruvbox hard, the same
+        # shade nvim gives its inactive windows. nvim paints its own
+        # background, so it dims itself on FocusLost (neovim-nix, nvim-window-dim.lua). The
+        # active style is drawn over window-style, hence the explicit reset.
+        set -g window-style "bg=#141617"
+        set -g window-active-style "bg=terminal"
         set -g mode-style "bg=${cfg.accent},fg=black"
         set -g message-style "bg=${cfg.accent},fg=black"
         set -g message-command-style "bg=black,fg=${cfg.accent}"
