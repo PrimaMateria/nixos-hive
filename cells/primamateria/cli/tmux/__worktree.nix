@@ -1,5 +1,6 @@
 # Git worktrees as windows of a tmux session.
 #
+#   tmux-worktree pick <dir inside the repo> <session id>
 #   tmux-worktree open <branch> <dir inside the repo> <session id>
 #   tmux-worktree ask-remove <dir inside the worktree> <client>
 #   tmux-worktree remove <worktree>
@@ -12,13 +13,16 @@
 # up to the repo: if its dev shell has a `worktree-init` command
 # (dev-toolkit-nix adds one), it is run in the shell below.
 #
+# pick: an fzf list of the existing branches (local, then origin) to choose
+# the branch for open; a query that matches none is a new branch.
+#
 # ask-remove: asks the client to confirm, saying what would be lost, then
 # runs remove: closes every window with a pane inside the worktree, deletes
 # the worktree and its branch.
 {pkgs}:
 pkgs.writeShellApplication {
   name = "tmux-worktree";
-  runtimeInputs = [pkgs.git pkgs.tmux pkgs.direnv pkgs.coreutils pkgs.gnused pkgs.gawk];
+  runtimeInputs = [pkgs.git pkgs.tmux pkgs.direnv pkgs.coreutils pkgs.gnused pkgs.gawk pkgs.fzf];
   text = ''
     fail() {
       tmux display-message "worktree: $1"
@@ -26,7 +30,7 @@ pkgs.writeShellApplication {
     }
 
     main_of() {
-      git -C "$1" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p'
+      { git -C "$1" worktree list --porcelain 2>/dev/null || true; } | sed -n '1s/^worktree //p'
     }
 
     open() {
@@ -75,6 +79,33 @@ pkgs.writeShellApplication {
       fi
     }
 
+    # Runs in a popup: local branches, then origin branches with no local
+    # one, most recent first. Enter opens the highlighted branch; a query
+    # that matches nothing, or any query with alt-enter, is taken as the
+    # branch name as typed (a new branch, unless it exists).
+    pick() {
+      dir="''${1:-$PWD}"
+      session="''${2:-}"
+      main="$(main_of "$dir")"
+      [ -n "$main" ] || fail "$dir is not in a git repository"
+
+      branches="$({
+        git -C "$main" for-each-ref --sort=-committerdate --format='%(refname:short)' refs/heads
+        git -C "$main" for-each-ref --sort=-committerdate --format='%(refname:lstrip=3)' refs/remotes/origin
+      } | awk '$0 != "HEAD" && !seen[$0]++')"
+
+      rc=0
+      out="$(printf '%s\n' "$branches" | fzf --print-query --reverse \
+        --prompt 'worktree branch> ' \
+        --bind 'alt-enter:print-query' \
+        --header 'enter: open highlighted (no match: new branch) · alt-enter: the query as typed')" || rc=$?
+      [ "$rc" = 0 ] || [ "$rc" = 1 ] || exit 0
+
+      query="$(printf '%s\n' "$out" | sed -n 1p)"
+      choice="$(printf '%s\n' "$out" | sed -n 2p)"
+      open "''${choice:-$query}" "$main" "$session"
+    }
+
     ask_remove() {
       dir="''${1:-$PWD}"
       client="''${2:-}"
@@ -120,6 +151,7 @@ pkgs.writeShellApplication {
     shift || true
     case "$command" in
       open) open "$@" ;;
+      pick) pick "$@" ;;
       ask-remove) ask_remove "$@" ;;
       remove) remove "$@" ;;
       *) fail "unknown command '$command'" ;;

@@ -123,11 +123,13 @@ in {
         bind Enter new-session -s 'F#{e|+:1,#{s/\$//:#{next_session_id}}}'
         bind X confirm-before -p "Kill #S (y/n)?" "run-shell 'tmux switch-client -p \\\; kill-session -t \"#S\"'"
 
-        # A task in a worktree of its own: asks for the branch, then opens the
-        # worktree as a window of this session (see __worktree.nix). Q is the
-        # way back: after a confirmation it closes the windows of the worktree
-        # the current pane is in, and removes the worktree and its branch.
-        bind W command-prompt -p "worktree branch:" "run-shell -b \"${worktree}/bin/tmux-worktree open '%1' '#{pane_current_path}' '#{session_id}'\""
+        # A task in a worktree of its own: picks an existing branch, or names a
+        # new one, then opens the worktree as a window of this session (see
+        # __worktree.nix). Q is the way back: after a confirmation it closes
+        # the windows of the worktree the current pane is in, and removes the
+        # worktree and its branch.
+        # display-popup does not expand formats in its command; run-shell does.
+        bind W run-shell -b "tmux display-popup -E -w 60% -h 50% -T ' worktree ' \"${worktree}/bin/tmux-worktree pick '#{pane_current_path}' '#{session_id}'\""
         bind Q run-shell -b "${worktree}/bin/tmux-worktree ask-remove '#{pane_current_path}' '#{client_name}'"
 
         # Accordion: in a stack of panes, move to the next one down (from the
