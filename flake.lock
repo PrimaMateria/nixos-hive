@@ -37,11 +37,11 @@
     "claude-chimes": {
       "flake": false,
       "locked": {
-        "lastModified": 1796395816,
-        "narHash": "sha256-zTU67VbV0v0chkZFwdQy0CVR2/Oj/fJVZX+eTXwqWBg=",
+        "lastModified": 1797244117,
+        "narHash": "sha256-kxNZToAwoBJItr3ADsvqbT7rzcgTOU1cIP4a39e+d64=",
         "ref": "refs/heads/main",
-        "rev": "3ca6dc715e0631d20be8b4607c09969c6aa76af5",
-        "revCount": 2,
+        "rev": "82f67a1fdd8308779241d60667cb46053f3ad1ac",
+        "revCount": 3,
         "type": "git",
         "url": "ssh://git@github.com/PrimaMateria/claude-chimes.git"
       },
