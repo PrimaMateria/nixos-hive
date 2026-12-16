@@ -9,5 +9,7 @@
 in {
   xdg.configFile."lazypr/config.yaml".source = (nixpkgs.formats.yaml {}).generate "lazypr-config.yaml" {
     inherit (lazypr) bitbucket openCommand;
+    # Claude reads the code around a PR from the local clone at ~/dev/<repo slug>.
+    claude.checkouts = "~/dev";
   };
 }
