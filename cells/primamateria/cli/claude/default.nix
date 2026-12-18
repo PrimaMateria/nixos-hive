@@ -32,6 +32,10 @@ in {
         package = llm-agents.packages.${nixpkgs.system}.claude-code;
         mutableSettings = true;
 
+        # Global memory: every .md in ./__rules is linked into ~/.claude/rules/
+        # and loaded in every session. One file per topic; edit here, not there.
+        rulesDir = ./__rules;
+
         settings = {
           statusLine = {
             type = "command";
